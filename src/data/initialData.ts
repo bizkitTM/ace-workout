@@ -213,6 +213,24 @@ export const INITIAL_RULES: DecisionRule[] = [
 
 export const INITIAL_LOGS: WorkoutLog[] = [
   {
+    id: 'log-2026-11-28',
+    date: '2026-11-28',
+    dayOfWeek: 'Saturday',
+    title: 'Saturday Upper Body (Repeat of 11-16 Chest & Push)',
+    modality: 'Resistance (Upper)',
+    completed: true,
+    durationMinutes: 45,
+    legFatigueRating: 2,
+    rpe: 8,
+    exercises: [
+      { id: '1', name: 'Barbell Bench Press', sets: 1, reps: '6', weight: '117 lbs (top set)' },
+      { id: '2', name: 'Dumbbell Flys', sets: 1, reps: '-', weight: '40 lbs (top set)' },
+      { id: '3', name: 'Dumbbell Press', sets: 1, reps: '-', weight: '40 lbs (top set)' },
+      { id: '4', name: 'Dumbbell Pullovers', sets: 1, reps: '-', weight: '60 lbs (top set)' }
+    ],
+    notes: 'Repeat of the 11-16 session. Top weights only: bench 117 lbs for 6 reps (ready to increase bench weight next time), dumbbell press/flys 40 lbs, pullovers 60 lbs (up from 35/35/55 on 11-16). Per-set detail, duration, RPE and leg fatigue are placeholders.'
+  },
+  {
     id: 'oura-2026-11-19-vb-main',
     date: '2026-11-19',
     startDatetime: '2026-11-19T18:54:00.000-05:00',
