@@ -215,11 +215,13 @@ export const INITIAL_LOGS: WorkoutLog[] = [
   {
     id: 'log-2026-11-27',
     date: '2026-11-27',
+    startDatetime: '2026-11-27T12:26:00.000-05:00',
+    ouraWorkoutId: '85408c56-7fb8-4977-a255-0e8f2315cd75',
     dayOfWeek: 'Friday',
     title: 'Friday Upper Body (Repeat of 11-16 Chest & Push)',
     modality: 'Resistance (Upper)',
     completed: true,
-    durationMinutes: 45,
+    durationMinutes: 13,
     legFatigueRating: 2,
     rpe: 8,
     exercises: [
@@ -228,7 +230,7 @@ export const INITIAL_LOGS: WorkoutLog[] = [
       { id: '3', name: 'Dumbbell Press', sets: 3, reps: '-', weight: '25, 35, 40 lbs' },
       { id: '4', name: 'Dumbbell Pullovers', sets: 3, reps: '-', weight: '25, 45, 60 lbs' }
     ],
-    notes: 'Repeat of the 11-16 session with heavier top sets. Bench pyramid 72, 92, 117 lbs, finishing with 6 reps at 117 (ready to increase bench weight next time). Dumbbell press/flys 25, 35, 40 lbs; pullovers 25, 45, 60 lbs (up from 35/35/55 top weights on 11-16). Reps for earlier sets, duration, RPE and leg fatigue are placeholders.'
+    notes: 'Repeat of the 11-16 session with heavier top sets. Bench pyramid 72, 92, 117 lbs, finishing with 6 reps at 117 (ready to increase bench weight next time). Dumbbell press/flys 25, 35, 40 lbs; pullovers 25, 45, 60 lbs (up from 35/35/55 top weights on 11-16). Reps for earlier sets, RPE and leg fatigue are placeholders. | Oura Ring: 55 kcal burned · Intensity: moderate · Time: 12:26 PM - 12:39 PM'
   },
   {
     id: 'oura-2026-11-19-vb-main',
