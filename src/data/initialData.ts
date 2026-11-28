@@ -223,12 +223,12 @@ export const INITIAL_LOGS: WorkoutLog[] = [
     legFatigueRating: 2,
     rpe: 8,
     exercises: [
-      { id: '1', name: 'Barbell Bench Press', sets: 1, reps: '6', weight: '117 lbs (top set)' },
-      { id: '2', name: 'Dumbbell Flys', sets: 1, reps: '-', weight: '40 lbs (top set)' },
-      { id: '3', name: 'Dumbbell Press', sets: 1, reps: '-', weight: '40 lbs (top set)' },
-      { id: '4', name: 'Dumbbell Pullovers', sets: 1, reps: '-', weight: '60 lbs (top set)' }
+      { id: '1', name: 'Barbell Bench Press', sets: 3, reps: '-, -, 6', weight: '72, 92, 117 lbs' },
+      { id: '2', name: 'Dumbbell Flys', sets: 3, reps: '-', weight: '25, 35, 40 lbs' },
+      { id: '3', name: 'Dumbbell Press', sets: 3, reps: '-', weight: '25, 35, 40 lbs' },
+      { id: '4', name: 'Dumbbell Pullovers', sets: 3, reps: '-', weight: '25, 45, 60 lbs' }
     ],
-    notes: 'Repeat of the 11-16 session. Top weights only: bench 117 lbs for 6 reps (ready to increase bench weight next time), dumbbell press/flys 40 lbs, pullovers 60 lbs (up from 35/35/55 on 11-16). Per-set detail, duration, RPE and leg fatigue are placeholders.'
+    notes: 'Repeat of the 11-16 session with heavier top sets. Bench pyramid 72, 92, 117 lbs, finishing with 6 reps at 117 (ready to increase bench weight next time). Dumbbell press/flys 25, 35, 40 lbs; pullovers 25, 45, 60 lbs (up from 35/35/55 top weights on 11-16). Reps for earlier sets, duration, RPE and leg fatigue are placeholders.'
   },
   {
     id: 'oura-2026-11-19-vb-main',
