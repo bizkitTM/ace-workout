@@ -66,7 +66,37 @@ export async function POST(request: Request) {
 
     // 4. Merge ALL Oura workouts with manual logs!
     // Never filter out volleyball matches just because user did jump training or lifting on the same day!
-    const finalOuraLogs = ouraWorkouts;
+    // Link Oura workouts to sessions already logged by hand (same day + same kind of workout)
+    // instead of importing a duplicate. The manual log keeps its exercises and gains Oura's
+    // measured start time, duration, calories and readiness. ouraWorkoutId prevents re-importing.
+    const sameFamily = (a: string, b: string) =>
+      a === b || (a.startsWith('Resistance') && b.startsWith('Resistance'));
+    const linkedOuraIds = new Set<string>(
+      cleanManualLogs.map((l) => l.ouraWorkoutId).filter((x): x is string => Boolean(x))
+    );
+    const finalOuraLogs: WorkoutLog[] = [];
+    for (const w of ouraWorkouts) {
+      const rawId = w.id.replace(/^oura-/, '');
+      if (linkedOuraIds.has(rawId)) continue; // already merged into a manual log
+      const manual = cleanManualLogs.find(
+        (m) =>
+          !m.ouraWorkoutId &&
+          m.date === w.date &&
+          m.modality !== 'Active Recovery' &&
+          sameFamily(m.modality, w.modality)
+      );
+      if (manual) {
+        manual.ouraWorkoutId = rawId;
+        manual.startDatetime = w.startDatetime;
+        manual.durationMinutes = w.durationMinutes;
+        if (w.ouraReadinessScore !== undefined) manual.ouraReadinessScore = w.ouraReadinessScore;
+        const ouraNote = (w.notes || '').replace('Imported from Oura Ring · ', 'Oura Ring: ');
+        manual.notes = manual.notes ? manual.notes + ' | ' + ouraNote : ouraNote;
+        linkedOuraIds.add(rawId);
+        continue;
+      }
+      finalOuraLogs.push(w);
+    }
 
     // Calculate how many workouts are ACTUALLY new to the client's current history
     const newlyAddedCount = finalOuraLogs.filter((w) => !clientExistingIds.has(w.id)).length;
@@ -98,7 +128,7 @@ export async function POST(request: Request) {
     return NextResponse.json({
       success: true,
       newCount: newlyAddedCount,
-      totalOuraCount: finalOuraLogs.length,
+      totalOuraCount: ouraWorkouts.length,
       logs: mergedLogs,
     });
   } catch (error: any) {

@@ -64,4 +64,5 @@ export interface WorkoutLog {
   cardio?: CardioLog;
   notes: string;
   ouraReadinessScore?: number;
+  ouraWorkoutId?: string; // Raw Oura workout id this manual log was merged with (prevents duplicate imports)
 }
