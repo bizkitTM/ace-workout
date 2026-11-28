@@ -5,6 +5,11 @@ import { INITIAL_SCHEDULE, INITIAL_RULES, INITIAL_LOGS } from '../data/initialDa
 let redis: Redis | null = null;
 
 export function getRedis(): Redis | null {
+  // Serverless instances can be frozen/reused; drop a dead connection so we rebuild it
+  if (redis && (redis.status === 'end' || redis.status === 'close')) {
+    try { redis.disconnect(); } catch {}
+    redis = null;
+  }
   if (redis) return redis;
 
   const url = process.env.REDIS_URL;
@@ -34,6 +39,32 @@ export function getRedis(): Redis | null {
   }
 }
 
+async function connectIfNeeded(client: Redis): Promise<void> {
+  if (client.status === 'wait') {
+    await Promise.race([
+      client.connect(),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('Redis connect timeout')), 2500)),
+    ]);
+  }
+}
+
+// Run a Redis operation; if the connection turns out to be closed, rebuild the client and retry once
+async function withRedis<T>(op: (client: Redis) => Promise<T>): Promise<T | null> {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const client = getRedis();
+    if (!client) return null;
+    try {
+      await connectIfNeeded(client);
+      return await op(client);
+    } catch (err) {
+      if (attempt === 1) throw err;
+      try { client.disconnect(); } catch {}
+      if (redis === client) redis = null;
+    }
+  }
+  return null;
+}
+
 export const REDIS_KEYS = {
   schedule: 'workout:schedule',
   rules: 'workout:rules',
@@ -46,65 +77,44 @@ export async function fetchWorkoutDataFromRedis(): Promise<{
   logs: WorkoutLog[];
   redisConnected: boolean;
 }> {
-  const client = getRedis();
-  if (!client) {
-    return {
-      schedule: INITIAL_SCHEDULE,
-      rules: INITIAL_RULES,
-      logs: INITIAL_LOGS,
-      redisConnected: false,
-    };
-  }
+  const fallback = {
+    schedule: INITIAL_SCHEDULE,
+    rules: INITIAL_RULES,
+    logs: INITIAL_LOGS,
+    redisConnected: false,
+  };
 
   try {
-    if (client.status === 'wait') {
-      await Promise.race([
-        client.connect(),
-        new Promise((_, reject) => setTimeout(() => reject(new Error('Redis connect timeout')), 2500)),
+    const result = await withRedis(async (client) => {
+      const [rawSchedule, rawRules, rawLogs] = await Promise.all([
+        client.get(REDIS_KEYS.schedule),
+        client.get(REDIS_KEYS.rules),
+        client.get(REDIS_KEYS.logs),
       ]);
-    }
-
-    const [rawSchedule, rawRules, rawLogs] = await Promise.all([
-      client.get(REDIS_KEYS.schedule).catch(() => null),
-      client.get(REDIS_KEYS.rules).catch(() => null),
-      client.get(REDIS_KEYS.logs).catch(() => null),
-    ]);
-
-    const schedule: DaySchedule[] = rawSchedule ? JSON.parse(rawSchedule) : INITIAL_SCHEDULE;
-    const rules: DecisionRule[] = rawRules ? JSON.parse(rawRules) : INITIAL_RULES;
-    const logs: WorkoutLog[] = rawLogs ? JSON.parse(rawLogs) : INITIAL_LOGS;
-
-    return {
-      schedule,
-      rules,
-      logs,
-      redisConnected: true,
-    };
+      return {
+        schedule: (rawSchedule ? JSON.parse(rawSchedule) : INITIAL_SCHEDULE) as DaySchedule[],
+        rules: (rawRules ? JSON.parse(rawRules) : INITIAL_RULES) as DecisionRule[],
+        logs: (rawLogs ? JSON.parse(rawLogs) : INITIAL_LOGS) as WorkoutLog[],
+        redisConnected: true,
+      };
+    });
+    return result ?? fallback;
   } catch (err) {
     console.warn('Redis unavailable, using local initial data:', err);
-    return {
-      schedule: INITIAL_SCHEDULE,
-      rules: INITIAL_RULES,
-      logs: INITIAL_LOGS,
-      redisConnected: false,
-    };
+    return fallback;
   }
 }
 
 export async function saveLogToRedis(log: WorkoutLog): Promise<boolean> {
-  const client = getRedis();
-  if (!client) return false;
-
   try {
-    if (client.status === 'wait') {
-      await client.connect();
-    }
-    const rawLogs = await client.get(REDIS_KEYS.logs).catch(() => null);
-    const logs: WorkoutLog[] = rawLogs ? JSON.parse(rawLogs) : INITIAL_LOGS;
-    
-    const updated = [log, ...logs.filter((l) => l.id !== log.id)];
-    await client.set(REDIS_KEYS.logs, JSON.stringify(updated));
-    return true;
+    const ok = await withRedis(async (client) => {
+      const rawLogs = await client.get(REDIS_KEYS.logs);
+      const logs: WorkoutLog[] = rawLogs ? JSON.parse(rawLogs) : INITIAL_LOGS;
+      const updated = [log, ...logs.filter((l) => l.id !== log.id)];
+      await client.set(REDIS_KEYS.logs, JSON.stringify(updated));
+      return true;
+    });
+    return ok === true;
   } catch (err) {
     console.warn('Failed to save log to Redis:', err);
     return false;
@@ -112,20 +122,15 @@ export async function saveLogToRedis(log: WorkoutLog): Promise<boolean> {
 }
 
 export async function deleteLogFromRedis(id: string): Promise<boolean> {
-  const client = getRedis();
-  if (!client) return false;
-
   try {
-    if (client.status === 'wait') {
-      await client.connect();
-    }
-    const rawLogs = await client.get(REDIS_KEYS.logs).catch(() => null);
-    if (!rawLogs) return true;
-
-    const logs: WorkoutLog[] = JSON.parse(rawLogs);
-    const updated = logs.filter((l) => l.id !== id);
-    await client.set(REDIS_KEYS.logs, JSON.stringify(updated));
-    return true;
+    const ok = await withRedis(async (client) => {
+      const rawLogs = await client.get(REDIS_KEYS.logs);
+      if (!rawLogs) return true;
+      const logs: WorkoutLog[] = JSON.parse(rawLogs);
+      await client.set(REDIS_KEYS.logs, JSON.stringify(logs.filter((l) => l.id !== id)));
+      return true;
+    });
+    return ok === true;
   } catch (err) {
     console.warn('Failed to delete log from Redis:', err);
     return false;
@@ -133,15 +138,12 @@ export async function deleteLogFromRedis(id: string): Promise<boolean> {
 }
 
 export async function saveScheduleToRedis(schedule: DaySchedule[]): Promise<boolean> {
-  const client = getRedis();
-  if (!client) return false;
-
   try {
-    if (client.status === 'wait') {
-      await client.connect();
-    }
-    await client.set(REDIS_KEYS.schedule, JSON.stringify(schedule));
-    return true;
+    const ok = await withRedis(async (client) => {
+      await client.set(REDIS_KEYS.schedule, JSON.stringify(schedule));
+      return true;
+    });
+    return ok === true;
   } catch (err) {
     console.warn('Failed to save schedule to Redis:', err);
     return false;
@@ -149,15 +151,12 @@ export async function saveScheduleToRedis(schedule: DaySchedule[]): Promise<bool
 }
 
 export async function saveRulesToRedis(rules: DecisionRule[]): Promise<boolean> {
-  const client = getRedis();
-  if (!client) return false;
-
   try {
-    if (client.status === 'wait') {
-      await client.connect();
-    }
-    await client.set(REDIS_KEYS.rules, JSON.stringify(rules));
-    return true;
+    const ok = await withRedis(async (client) => {
+      await client.set(REDIS_KEYS.rules, JSON.stringify(rules));
+      return true;
+    });
+    return ok === true;
   } catch (err) {
     console.warn('Failed to save rules to Redis:', err);
     return false;
