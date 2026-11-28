@@ -213,10 +213,10 @@ export const INITIAL_RULES: DecisionRule[] = [
 
 export const INITIAL_LOGS: WorkoutLog[] = [
   {
-    id: 'log-2026-11-28',
-    date: '2026-11-28',
-    dayOfWeek: 'Saturday',
-    title: 'Saturday Upper Body (Repeat of 11-16 Chest & Push)',
+    id: 'log-2026-11-27',
+    date: '2026-11-27',
+    dayOfWeek: 'Friday',
+    title: 'Friday Upper Body (Repeat of 11-16 Chest & Push)',
     modality: 'Resistance (Upper)',
     completed: true,
     durationMinutes: 45,
