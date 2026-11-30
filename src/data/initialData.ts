@@ -217,6 +217,26 @@ export const INITIAL_RULES: DecisionRule[] = [
 
 export const INITIAL_LOGS: WorkoutLog[] = [
   {
+    id: 'log-2026-11-28-jump-training',
+    date: '2026-11-28',
+    startDatetime: '2026-11-28T13:16:00.000-05:00',
+    dayOfWeek: 'Saturday',
+    title: 'Plyometric Jump Training',
+    modality: 'Volleyball',
+    completed: true,
+    durationMinutes: 25,
+    legFatigueRating: 4,
+    rpe: 8,
+    exercises: [
+      { id: '1', name: 'Jump Rope Warmup', sets: 1, reps: '100 reps', weight: 'Bodyweight' },
+      { id: '2', name: 'Depth Jumps (Box drop & rebound jump)', sets: 3, reps: '6 reps', weight: 'Bodyweight' },
+      { id: '3', name: 'Standing Broad Jumps', sets: 3, reps: '5 reps', weight: 'Max distance' },
+      { id: '4', name: 'Volleyball Approach Jumps', sets: 1, reps: '5 reps', weight: 'Full approach' }
+    ],
+    notes: 'Pre-volleyball plyometric jump training session. Focused on reactive ground contact time, explosive vertical takeoff, and spike approach mechanics. 100 jump rope reps warmup prior to workout.',
+    ouraReadinessScore: 80
+  },
+  {
     id: 'log-2026-11-27',
     date: '2026-11-27',
     startDatetime: '2026-11-27T12:26:00.000-05:00',
