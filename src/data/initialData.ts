@@ -225,7 +225,7 @@ export const INITIAL_LOGS: WorkoutLog[] = [
     legFatigueRating: 2,
     rpe: 8,
     exercises: [
-      { id: '1', name: 'Barbell Bench Press', sets: 3, reps: '-, -, 6', weight: '72, 92, 117 lbs' },
+      { id: '1', name: 'Barbell Bench Press', sets: 3, reps: '-, -, 6', weight: '72, 92, 117 lbs', readyToIncrease: true, increaseBy: '+5 lbs' },
       { id: '2', name: 'Dumbbell Flys', sets: 3, reps: '-', weight: '25, 35, 40 lbs' },
       { id: '3', name: 'Dumbbell Press', sets: 3, reps: '-', weight: '25, 35, 40 lbs' },
       { id: '4', name: 'Dumbbell Pullovers', sets: 3, reps: '-', weight: '25, 45, 60 lbs' }

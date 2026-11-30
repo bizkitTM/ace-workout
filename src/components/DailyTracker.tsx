@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { WorkoutLog, DaySchedule, Modality, DayOfWeek } from '../types/workout';
-import { Zap, CheckCircle2, Plus, Trash2, Calendar, Dumbbell, Activity, Heart, Sparkles, MessageSquare } from 'lucide-react';
+import { Zap, CheckCircle2, Plus, Trash2, Calendar, Dumbbell, Activity, Heart, Sparkles, MessageSquare, ChevronDown, ChevronUp, TrendingUp } from 'lucide-react';
 
 interface DailyTrackerProps {
   logs: WorkoutLog[];
@@ -33,15 +33,17 @@ export const DailyTracker: React.FC<DailyTrackerProps> = ({
   const [notes, setNotes] = useState('');
   const [ouraReadiness, setOuraReadiness] = useState<string>('75');
 
+  const [isLogFormOpen, setIsLogFormOpen] = useState(false);
+
   // Exercise entries for resistance days
-  const [exercises, setExercises] = useState<Array<{ id: string; name: string; sets: number; reps: string; weight: string }>>([
-    { id: '1', name: matchedSchedule.targetExercises?.[0] || 'Primary Movement', sets: 3, reps: '10', weight: '' },
+  const [exercises, setExercises] = useState<Array<{ id: string; name: string; sets: number; reps: string; weight: string; readyToIncrease?: boolean; increaseBy?: string }>>([
+    { id: '1', name: matchedSchedule.targetExercises?.[0] || 'Primary Movement', sets: 3, reps: '10', weight: '', readyToIncrease: false, increaseBy: '+5 lbs' },
   ]);
 
   const addExercise = () => {
     setExercises([
       ...exercises,
-      { id: Date.now().toString(), name: '', sets: 3, reps: '10', weight: '' },
+      { id: Date.now().toString(), name: '', sets: 3, reps: '10', weight: '', readyToIncrease: false, increaseBy: '+5 lbs' },
     ]);
   };
 
@@ -144,14 +146,17 @@ const handleSubmit = (e: React.FormEvent) => {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
       {/* Logging Form */}
-      <div className="lg:col-span-7 space-y-6">
+      <div className={isLogFormOpen ? "lg:col-span-7 space-y-6" : "lg:col-span-12"}>
         <form
           onSubmit={handleSubmit}
-          className="p-5 sm:p-6 rounded-2xl bg-slate-900 border border-slate-800 shadow-xl space-y-5"
+          className="p-4 sm:p-5 rounded-2xl bg-slate-900 border border-slate-800 shadow-xl space-y-5"
         >
-          <div className="flex items-center justify-between border-b border-slate-800 pb-4">
+          <div
+            onClick={() => setIsLogFormOpen(!isLogFormOpen)}
+            className={"flex items-center justify-between cursor-pointer select-none " + (isLogFormOpen ? "border-b border-slate-800 pb-4" : "")}
+          >
             <div>
-              <h2 className="text-lg font-bold text-white flex items-center gap-2">
+              <h2 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
                 <CheckCircle2 className="w-5 h-5 text-emerald-400" />
                 <span>Log Today&apos;s Training</span>
               </h2>
@@ -160,27 +165,43 @@ const handleSubmit = (e: React.FormEvent) => {
               </p>
             </div>
 
-            <div className="flex items-center gap-2 flex-wrap">
+            <div className="flex items-center gap-2 flex-wrap" onClick={(e) => e.stopPropagation()}>
+              {isLogFormOpen && (
+                <>
+                  <button
+                    type="button"
+                    onClick={loadJumpTrainingTemplate}
+                    className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-amber-500/10 text-amber-300 border border-amber-500/30 hover:bg-amber-500/20 transition-all flex items-center gap-1 cursor-pointer"
+                    title="Auto-fill the 100 Jump Rope + Plyo Box & Broad Jump workout"
+                  >
+                    <Zap className="w-3.5 h-3.5 text-amber-400" />
+                    <span>Quick Load: Jump Training</span>
+                  </button>
+                  <div className="flex items-center gap-1.5 ml-1">
+                    <span className="text-xs text-slate-400">Completed?</span>
+                    <input
+                      type="checkbox"
+                      checked={completed}
+                      onChange={(e) => setCompleted(e.target.checked)}
+                      className="w-5 h-5 rounded accent-emerald-500 cursor-pointer"
+                    />
+                  </div>
+                </>
+              )}
               <button
                 type="button"
-                onClick={loadJumpTrainingTemplate}
-                className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-amber-500/10 text-amber-300 border border-amber-500/30 hover:bg-amber-500/20 transition-all flex items-center gap-1 cursor-pointer"
-                title="Auto-fill the 100 Jump Rope + Plyo Box & Broad Jump workout"
+                onClick={() => setIsLogFormOpen(!isLogFormOpen)}
+                className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium flex items-center gap-1 border border-slate-700 transition-colors"
+                aria-expanded={isLogFormOpen}
               >
-                <Zap className="w-3.5 h-3.5 text-amber-400" />
-                <span>Quick Load: Jump Training</span>
+                <span>{isLogFormOpen ? 'Collapse' : 'Log Workout'}</span>
+                {isLogFormOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
               </button>
-              <div className="flex items-center gap-1.5 ml-1">
-                <span className="text-xs text-slate-400">Completed?</span>
-                <input
-                  type="checkbox"
-                  checked={completed}
-                  onChange={(e) => setCompleted(e.target.checked)}
-                  className="w-5 h-5 rounded accent-emerald-500 cursor-pointer"
-                />
-              </div>
             </div>
           </div>
+
+          {isLogFormOpen && (
+            <>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
@@ -329,43 +350,68 @@ const handleSubmit = (e: React.FormEvent) => {
                 {exercises.map((ex) => (
                   <div
                     key={ex.id}
-                    className="grid grid-cols-12 gap-2 items-center bg-slate-800/50 p-2.5 rounded-xl border border-slate-700/50"
+                    className={"space-y-2 p-2.5 rounded-xl border transition-colors " + (ex.readyToIncrease ? "bg-emerald-500/10 border-emerald-500/40" : "bg-slate-800/50 border-slate-700/50")}
                   >
-                    <input
-                      type="text"
-                      value={ex.name}
-                      onChange={(e) => handleExerciseChange(ex.id, 'name', e.target.value)}
-                      placeholder="Exercise name"
-                      className="col-span-5 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white"
-                    />
-                    <input
-                      type="number"
-                      value={ex.sets}
-                      onChange={(e) => handleExerciseChange(ex.id, 'sets', Number(e.target.value))}
-                      placeholder="Sets"
-                      className="col-span-2 px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white text-center"
-                    />
-                    <input
-                      type="text"
-                      value={ex.reps}
-                      onChange={(e) => handleExerciseChange(ex.id, 'reps', e.target.value)}
-                      placeholder="Reps"
-                      className="col-span-2 px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white text-center"
-                    />
-                    <input
-                      type="text"
-                      value={ex.weight}
-                      onChange={(e) => handleExerciseChange(ex.id, 'weight', e.target.value)}
-                      placeholder="Weight"
-                      className="col-span-2 px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white text-center"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => removeExercise(ex.id)}
-                      className="col-span-1 text-slate-400 hover:text-rose-400 p-1 flex justify-center"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                    <div className="grid grid-cols-12 gap-2 items-center">
+                      <input
+                        type="text"
+                        value={ex.name}
+                        onChange={(e) => handleExerciseChange(ex.id, 'name', e.target.value)}
+                        placeholder="Exercise name"
+                        className="col-span-5 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white"
+                      />
+                      <input
+                        type="number"
+                        value={ex.sets}
+                        onChange={(e) => handleExerciseChange(ex.id, 'sets', Number(e.target.value))}
+                        placeholder="Sets"
+                        className="col-span-2 px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white text-center"
+                      />
+                      <input
+                        type="text"
+                        value={ex.reps}
+                        onChange={(e) => handleExerciseChange(ex.id, 'reps', e.target.value)}
+                        placeholder="Reps"
+                        className="col-span-2 px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white text-center"
+                      />
+                      <input
+                        type="text"
+                        value={ex.weight}
+                        onChange={(e) => handleExerciseChange(ex.id, 'weight', e.target.value)}
+                        placeholder="Weight"
+                        className="col-span-2 px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white text-center"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => removeExercise(ex.id)}
+                        className="col-span-1 text-slate-400 hover:text-rose-400 p-1 flex justify-center"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                    <div className="flex items-center justify-between gap-2 pt-0.5">
+                      <label className="flex items-center gap-1.5 text-[11px] cursor-pointer select-none text-slate-300">
+                        <input
+                          type="checkbox"
+                          checked={Boolean(ex.readyToIncrease)}
+                          onChange={(e) => handleExerciseChange(ex.id, 'readyToIncrease', e.target.checked)}
+                          className="w-3.5 h-3.5 accent-emerald-500 rounded cursor-pointer"
+                        />
+                        <TrendingUp className={"w-3.5 h-3.5 " + (ex.readyToIncrease ? "text-emerald-400" : "text-slate-500")} />
+                        <span className={ex.readyToIncrease ? "text-emerald-300 font-semibold" : "text-slate-400"}>
+                          Ready to move up in weight
+                        </span>
+                      </label>
+                      {ex.readyToIncrease && (
+                        <input
+                          type="text"
+                          value={ex.increaseBy || '+5 lbs'}
+                          onChange={(e) => handleExerciseChange(ex.id, 'increaseBy', e.target.value)}
+                          placeholder="+5 lbs"
+                          className="w-20 px-2 py-0.5 rounded bg-slate-900 border border-emerald-500/40 text-[11px] text-emerald-300 text-center"
+                        />
+                      )}
+                    </div>
                   </div>
                 ))}
               </div>
@@ -393,11 +439,13 @@ const handleSubmit = (e: React.FormEvent) => {
           >
             Save Workout Log
           </button>
+            </>
+          )}
         </form>
       </div>
 
       {/* Recent Log History */}
-      <div className="lg:col-span-5 space-y-4">
+      <div className={isLogFormOpen ? "lg:col-span-5 space-y-4" : "lg:col-span-12 space-y-4"}>
         <div className="flex items-center justify-between">
           <h3 className="text-base font-bold text-white flex items-center gap-2">
             <Activity className="w-4 h-4 text-cyan-400" />
@@ -442,9 +490,23 @@ const handleSubmit = (e: React.FormEvent) => {
               {log.exercises && log.exercises.length > 0 && (
                 <div className="text-xs text-slate-400 bg-slate-950/60 p-2.5 rounded-lg border border-slate-800/80 space-y-1">
                   {log.exercises.map((ex, idx) => (
-                    <div key={idx} className="flex justify-between">
-                      <span className="text-slate-300">• {ex.name}</span>
-                      <span className="text-slate-500">
+                    <div
+                      key={idx}
+                      className={
+                        ex.readyToIncrease
+                          ? "flex justify-between items-center gap-2 bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 rounded-md px-2 py-1 font-medium"
+                          : "flex justify-between items-center gap-2"
+                      }
+                    >
+                      <span className={ex.readyToIncrease ? "text-emerald-200 flex items-center gap-1.5" : "text-slate-300"}>
+                        <span>• {ex.name}</span>
+                        {ex.readyToIncrease && (
+                          <span className="text-[10px] px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                            ↑ {ex.increaseBy || 'Move up'}
+                          </span>
+                        )}
+                      </span>
+                      <span className={ex.readyToIncrease ? "text-emerald-300" : "text-slate-500"}>
                         {ex.sets}x{ex.reps} {ex.weight ? `@ ${ex.weight}` : ''}
                       </span>
                     </div>

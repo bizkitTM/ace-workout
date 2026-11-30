@@ -38,6 +38,8 @@ export interface ExerciseLog {
   sets: number;
   reps: string;
   weight?: string;
+  readyToIncrease?: boolean;
+  increaseBy?: string;
 }
 
 export interface CardioLog {
