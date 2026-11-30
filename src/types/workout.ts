@@ -19,6 +19,7 @@ export interface DaySchedule {
   intensity: 'High' | 'Medium' | 'Low' | 'Rest';
   videoUrl?: string;
   videoTitle?: string;
+  videoDescription?: string;
 }
 
 export interface DecisionRule {

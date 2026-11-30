@@ -34,6 +34,7 @@ export const INITIAL_SCHEDULE: DaySchedule[] = [
     intensity: 'Medium',
     videoUrl: 'https://youtu.be/CI3o5FYbtOo',
     videoTitle: 'Pamela Reif 7-Min Plank Challenge',
+    videoDescription: '14 continuous 30-sec plank variations with zero rest (Pamela Reif)',
     targetExercises: [
       'Lat Pulldowns or Pull-ups (4x8-10)',
       'Seated Cable Rows (3x10-12)',
@@ -108,12 +109,15 @@ export const INITIAL_SCHEDULE: DaySchedule[] = [
     isLegDayAllowed: false,
     legRuleNote: 'BLOCKED: Legs fatigued from Thursday VB. Use low-impact treadmill / bike for cardiovascular stimulus.',
     whyItWorks: 'Cardiovascular peak day without heavy eccentric muscle damage. Keeps heart strong without taxing tendons.',
-    durationMinutes: 40,
+    durationMinutes: 50,
     intensity: 'High',
+    videoUrl: 'https://youtu.be/24hR70YVBfQ',
+    videoTitle: 'Guided Breathwork: Increase Lung Capacity (12 min)',
+    videoDescription: 'Follow-along guided breathwork session for lung capacity & recovery (Shin)',
     targetExercises: [
       'Norwegian 4x4 Intervals (4 mins @ 90% HR, 3 mins recovery x 4 sets)',
       'OR: Sole F80 30-min Zone 2 Aerobic Jog/Incline Walk (HR 120-135)',
-      '5-min cooldown walk & diaphragmatic breathing'
+      'Guided Breathwork: Increase Lung Capacity (12-min YouTube follow-along)'
     ]
   },
   {

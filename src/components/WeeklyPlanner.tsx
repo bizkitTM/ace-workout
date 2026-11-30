@@ -205,9 +205,11 @@ export const WeeklyPlanner: React.FC<WeeklyPlannerProps> = ({
                               7 Mins · No Equipment
                             </span>
                           </div>
-                          <p className="text-[11px] text-slate-400 mt-0.5">
-                            14 continuous 30-sec plank variations with zero rest (Pamela Reif)
-                          </p>
+                          {item.videoDescription && (
+                            <p className="text-[11px] text-slate-400 mt-0.5">
+                              {item.videoDescription}
+                            </p>
+                          )}
                         </div>
                       </div>
                       <a
